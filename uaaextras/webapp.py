@@ -34,12 +34,11 @@ CONFIG_KEYS = {
     "SMTP_FROM": "no-reply@example.com",
     "SMTP_USER": None,
     "SMTP_PASS": None,
-    "SMTP_CERT": None,
     "BRANDING_COMPANY_NAME": "Cloud Foundry",
     "IDP_PROVIDER_ORIGIN": "idp.com",
     "IDP_PROVIDER_URL": "https://idp.bosh-lite.com",
     "MAINTENANCE_MODE": False,
-    "CF_API_URL": "https://api.bosh-lite.com"
+    "CF_API_URL": "https://api.bosh-lite.com",
 }
 
 UAA_INVITE_EXPIRATION_IN_SECONDS = timedelta(days=7)
@@ -93,7 +92,7 @@ else:
 
 
 def generate_temporary_password():
-    """ Generates a temporary password suitable for UAA """
+    """Generates a temporary password suitable for UAA"""
     passwordChars = (
         string.ascii_letters
         + string.digits
@@ -204,8 +203,6 @@ def send_email(app, email, subject, body):
 
     # if we have a cert, then trust it
     sslcontext = ssl.create_default_context()
-    if app.config["SMTP_CERT"] is not None:
-        sslcontext.load_verify_locations(cadata=app.config["SMTP_CERT"])
     s.starttls(context=sslcontext)
 
     # if smtp credentials were provided, login
@@ -224,8 +221,8 @@ def create_app(env=os.environ):
     app = Flask(__name__)
     # use the supplied secret key, or make one up
     app.secret_key = os.environ.get(
-        "FLASK_SECRET_KEY", 
-        codecs.encode(os.urandom(24), "base-64").decode("utf-8").strip()
+        "FLASK_SECRET_KEY",
+        codecs.encode(os.urandom(24), "base-64").decode("utf-8").strip(),
     )
     app.jinja_env.globals["csrf_token"] = generate_csrf_token
 
@@ -239,7 +236,7 @@ def create_app(env=os.environ):
             "img-src": ["'self'", "*.cloud.gov"],
             "style-src": ["'self'", "*.cloud.gov", "*.googleapis.com"],
             "font-src": ["'self'", "fonts.gstatic.com", "*.cloud.gov"],
-            "form-action": ["'self'", "*.cloud.gov"]
+            "form-action": ["'self'", "*.cloud.gov"],
         }
         Talisman(app, content_security_policy=csp)
 
@@ -275,7 +272,7 @@ def create_app(env=os.environ):
     # and place into 'static' dir
     domain_list = ["mil", "si.edu"]
     csv_path = os.path.join(app.config["APP_STATIC"], "current-federal.csv")
-    with open(csv_path, newline='', encoding='utf-8') as fed_gov_csv:
+    with open(csv_path, newline="", encoding="utf-8") as fed_gov_csv:
         for row in csv.reader(fed_gov_csv):
             domain_list.append(row[0].strip().rstrip().lower())
     app.config["VALID_FED_DOMAINS"] = tuple(domain_list)
@@ -295,8 +292,8 @@ def create_app(env=os.environ):
         services are unavailable.
         """
 
-        if app.config['MAINTENANCE_MODE']:
-            logging.warning('UAA Extras is currently in maintenance mode.')
+        if app.config["MAINTENANCE_MODE"]:
+            logging.warning("UAA Extras is currently in maintenance mode.")
             return render_template("maintenance.html"), 200
 
     @app.before_request
@@ -326,11 +323,11 @@ def create_app(env=os.environ):
         token = session.get("UAA_TOKEN", None)
 
         token_checking_client = UAAClient(
-                app.config["UAA_BASE_URL"],
-                None,
-                verify_tls=app.config["UAA_VERIFY_TLS"],
-            )
-        
+            app.config["UAA_BASE_URL"],
+            None,
+            verify_tls=app.config["UAA_VERIFY_TLS"],
+        )
+
         has_valid_token = False
 
         # if all looks good, setup the client
@@ -340,7 +337,9 @@ def create_app(env=os.environ):
                 token,
                 verify_tls=app.config["UAA_VERIFY_TLS"],
             )
-            has_valid_token = g.uaac.check_token_valid(token, app.config["UAA_CLIENT_ID"], app.config["UAA_CLIENT_SECRET"])
+            has_valid_token = g.uaac.check_token_valid(
+                token, app.config["UAA_CLIENT_ID"], app.config["UAA_CLIENT_SECRET"]
+            )
 
         if not has_valid_token:
             # if not forget the token, it's bad (if we have one)
@@ -448,7 +447,7 @@ def create_app(env=os.environ):
             # email is not valid, exception message is human-readable
             flash(str(exc))
             return render_template("signup.html")
-        
+
         # Check the username pattern is valid, a-z, numbers and a select set of special characters
         if not email_username_valid(email):
             flash(
@@ -528,14 +527,18 @@ def create_app(env=os.environ):
         except:
             logging.exception("An invalid access token was decoded")
             return render_template("error/token_validation.html"), 401
-        
+
         user_id = decoded_token["user_id"]
 
-        #check for org_manager role
+        # check for org_manager role
         cf_client = CFClient(app.config["CF_API_URL"], token)
         if not cf_client.is_org_manager(cf_client._get_cf_client(), user_id):
-            logging.info('non-org-manager attempted user invite')
-            flash(Markup('Only organization managers can invite users. See our documentation <a href="https://docs.cloud.gov/platform/orgs-spaces/new-org/">here</a>'))
+            logging.info("non-org-manager attempted user invite")
+            flash(
+                Markup(
+                    'Only organization managers can invite users. See our documentation <a href="https://docs.cloud.gov/platform/orgs-spaces/new-org/">here</a>'
+                )
+            )
             return render_template("invite.html")
 
         # validate the email address
