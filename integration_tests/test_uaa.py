@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 import pytest
 
 from uaaextras.clients import UAAClient
+from uaaextras.webapp import create_app, send_email
 from .integration_test import IntegrationTestClient
 
 
@@ -23,6 +24,7 @@ def config():
     config["idp_name"] = os.environ["IDP_NAME"]
     config["uaa_client"] = os.environ["UAA_USER"]
     config["uaa_secret"] = os.environ["UAA_SECRET"]
+    config["test_email_recipient"] = os.environ["TEST_EMAIL_RECIPIENT"]
     return config
 
 
@@ -58,6 +60,16 @@ def user(uaa, config):
     )
     yield user
     uaa.delete_user(r["id"])
+
+
+@pytest.fixture
+def app(config):
+    return create_app(
+        {
+            "UAA_CLIENT_ID": config["uaa_client"],
+            "UAA_CLIENT_SECRET": config["uaa_secret"],
+        }
+    )
 
 
 @pytest.fixture
@@ -176,3 +188,12 @@ def test_invites_happy_path(authenticated, config):
     # - bad email
     # - bad csrf
     # - no csrf
+
+
+def test_send_email(app, config):
+    send_email(
+        app,
+        config["test_email_recipient"],
+        "UAA extras - This is a test",
+        "This is an integration test of sending email from UAA extras",
+    )

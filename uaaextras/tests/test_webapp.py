@@ -83,7 +83,6 @@ class TestAppConfig(unittest.TestCase):
             "SMTP_PORT": 9160,
             "SMTP_USER": None,
             "SMTP_PASS": None,
-            "SMTP_CERT": None,
         }
 
         send_email(app, "foo@example.com", "da subject", "body content")
@@ -109,7 +108,6 @@ class TestAppConfig(unittest.TestCase):
             "SMTP_PORT": 9160,
             "SMTP_USER": "user",
             "SMTP_PASS": "pass",
-            "SMTP_CERT": None,
         }
 
         send_email(app, "foo@example.com", "da subject", "body content")
@@ -176,20 +174,20 @@ class TestAppConfig(unittest.TestCase):
 
         render_template.return_value = "template output"
 
-        app.config['MAINTENANCE_MODE'] = True
+        app.config["MAINTENANCE_MODE"] = True
 
         with app.test_client() as c:
             with c.session_transaction() as sess:
                 sess["UAA_TOKEN"] = "foo"
 
             sample_get_request_paths = [
-                '/',
-                '/oauth_login',
-                '/forgot_password',
-                '/redeem_invite',
-                '/reset_password',
-                '/signup',
-                '/static',
+                "/",
+                "/oauth_login",
+                "/forgot_password",
+                "/redeem_invite",
+                "/reset_password",
+                "/signup",
+                "/static",
             ]
 
             sample_post_request_paths = [
@@ -200,14 +198,14 @@ class TestAppConfig(unittest.TestCase):
             for path in sample_get_request_paths:
                 rv = c.get(path)
                 assert rv.status_code == 200
-                render_template.assert_called_with('maintenance.html')
+                render_template.assert_called_with("maintenance.html")
 
             for path in sample_post_request_paths:
                 rv = c.post(path[0], data=path[1])
                 assert rv.status_code == 200
-                render_template.assert_called_with('maintenance.html')
+                render_template.assert_called_with("maintenance.html")
 
-        app.config['MAINTENANCE_MODE'] = False
+        app.config["MAINTENANCE_MODE"] = False
 
     @patch("uaaextras.webapp.render_template")
     @requests_mock.Mocker(kw="m")
@@ -283,7 +281,7 @@ class TestAppConfig(unittest.TestCase):
 
         m.post("https://uaa.bosh-lite.com/introspect", text='{"active": true}')
         render_template.return_value = "template output"
-        
+
         cf().is_org_manager.return_value = False
         assert cf().is_org_manager() == False
 
@@ -292,7 +290,9 @@ class TestAppConfig(unittest.TestCase):
                 sess["UAA_TOKEN"] = "foo"
                 sess["_csrf_token"] = "bar"
 
-            rv = c.post("/invite", data={"email": "test@example.com", "_csrf_token": "bar"})
+            rv = c.post(
+                "/invite", data={"email": "test@example.com", "_csrf_token": "bar"}
+            )
             assert rv.status_code == 200
             render_template.assert_called_with("invite.html")
             flash.assert_called_once()
@@ -307,7 +307,7 @@ class TestAppConfig(unittest.TestCase):
 
         m.post("https://uaa.bosh-lite.com/introspect", text='{"active": true}')
         render_template.return_value = "template output"
-        
+
         cf().is_org_manager.return_value = True
         assert cf().is_org_manager() == True
 
@@ -316,7 +316,9 @@ class TestAppConfig(unittest.TestCase):
                 sess["UAA_TOKEN"] = "foo"
                 sess["_csrf_token"] = "bar"
 
-            rv = c.post("/invite", data={"email": "test@example.com", "_csrf_token": "bar"})
+            rv = c.post(
+                "/invite", data={"email": "test@example.com", "_csrf_token": "bar"}
+            )
             assert rv.status_code == 200
             render_template.assert_called_with("invite.html")
 
@@ -674,8 +676,8 @@ class TestAppConfig(unittest.TestCase):
     @patch("uaaextras.webapp.render_template")
     @requests_mock.Mocker(kw="m")
     def test_get_change_password(self, render_template, m):
-        """ When a GET request is made to /change-password,
-            the change_password.html template is displayed
+        """When a GET request is made to /change-password,
+        the change_password.html template is displayed
         """
         m.post("https://uaa.bosh-lite.com/introspect", text='{"active": true}')
         render_template.return_value = "template output"
@@ -694,7 +696,7 @@ class TestAppConfig(unittest.TestCase):
     @requests_mock.Mocker(kw="m")
     def test_post_change_password_bad_zxcvbn(self, render_template, uaac, flash, m):
         """When you give it a password that violates the zxcvbn function,
-           it should let you know.
+        it should let you know.
         """
         m.post("https://uaa.bosh-lite.com/introspect", text='{"active": true}')
         render_template.return_value = "template output"
@@ -725,7 +727,7 @@ class TestAppConfig(unittest.TestCase):
     @requests_mock.Mocker(kw="m")
     def test_post_change_password_old_repeat(self, render_template, uaac, m):
         """When you give it a password that is the same as the previous one,
-           it should not work.
+        it should not work.
         """
         m.post("https://uaa.bosh-lite.com/introspect", text='{"active": true}')
         render_template.return_value = "template output"
@@ -755,7 +757,7 @@ class TestAppConfig(unittest.TestCase):
     @requests_mock.Mocker(kw="m")
     def test_post_change_password_bad_repeat(self, render_template, uaac, m):
         """When you give it a password that is the same as the previous one,
-           it should not work.
+        it should not work.
         """
         m.post("https://uaa.bosh-lite.com/introspect", text='{"active": true}')
         render_template.return_value = "template output"
@@ -786,7 +788,7 @@ class TestAppConfig(unittest.TestCase):
     @requests_mock.Mocker(kw="m")
     def test_post_change_password_good(self, render_template, uaac, flash, m):
         """If the password does not violate any of the bad password things,
-           it should be accepted.
+        it should be accepted.
         """
         m.post("https://uaa.bosh-lite.com/introspect", text='{"active": true}')
         render_template.return_value = "template output"
@@ -819,8 +821,8 @@ class TestAppConfig(unittest.TestCase):
     @patch("uaaextras.webapp.UAAClient")
     @requests_mock.Mocker(kw="m")
     def test_first_login_with_idp_provider(self, uaac, redirect, m):
-        """ When a GET request is made to /first-login,
-            the user is redirected to IDP_PROVIDER_URL with an origin of 'uaa'
+        """When a GET request is made to /first-login,
+        the user is redirected to IDP_PROVIDER_URL with an origin of 'uaa'
         """
         m.post("https://uaa.bosh-lite.com/introspect", text='{"active": true}')
         with app.test_client() as c:
@@ -841,9 +843,9 @@ class TestAppConfig(unittest.TestCase):
     @patch("uaaextras.webapp.UAAClient")
     @requests_mock.Mocker(kw="m")
     def test_first_login_with_uaa_provider(self, uaac, redirect, m):
-        """ When a GET request is made to /first-login,
-            the user is redirected to UAA_BASE_URL with an origin other
-            than 'uaa'.
+        """When a GET request is made to /first-login,
+        the user is redirected to UAA_BASE_URL with an origin other
+        than 'uaa'.
         """
         m.post("https://uaa.bosh-lite.com/introspect", text='{"active": true}')
         with app.test_client() as c:
@@ -860,8 +862,8 @@ class TestAppConfig(unittest.TestCase):
 
     @patch("uaaextras.webapp.render_template")
     def test_get_forgot_password(self, render_template):
-        """ When a GET request is made to /forgot-password,
-            the forgot_password.html template is displayed
+        """When a GET request is made to /forgot-password,
+        the forgot_password.html template is displayed
         """
         render_template.return_value = "template output"
 
@@ -876,7 +878,7 @@ class TestAppConfig(unittest.TestCase):
     @patch("uaaextras.webapp.r")
     def test_post_forgot_password_good(self, redis_conn, send_email, uaac):
         """When a POST request is made to /forgot-password
-           and the user exists, send_email is called
+        and the user exists, send_email is called
         """
 
         uaac().does_origin_user_exist.return_value = True
@@ -896,7 +898,7 @@ class TestAppConfig(unittest.TestCase):
     @patch("uaaextras.webapp.r")
     def test_post_forgot_password_bad(self, redis_conn, send_email, uaac):
         """When a POST request is made to /forgot-password
-           and the user does not exist, send_email is not called
+        and the user does not exist, send_email is not called
         """
 
         uaac().does_origin_user_exist.return_value = False
@@ -918,8 +920,7 @@ class TestAppConfig(unittest.TestCase):
     def test_no_redis_forgot_password(
         self, redis_conn, render_template, send_email, uaac
     ):
-        """ When submitting an email and redis is down, server responsds 500
-        """
+        """When submitting an email and redis is down, server responsds 500"""
         uaac().does_origin_user_exist.return_value = True
 
         redis_conn.setex.side_effect = redis.exceptions.RedisError
@@ -951,8 +952,7 @@ class TestAppConfig(unittest.TestCase):
         render_template,
         uaac,
     ):
-        """ When submitting an email, the email and token are set in the Redis DB
-        """
+        """When submitting an email, the email and token are set in the Redis DB"""
         uaac().does_origin_user_exist.return_value = True
 
         render_template.return_value = "template output"
@@ -977,9 +977,9 @@ class TestAppConfig(unittest.TestCase):
 
     @patch("uaaextras.webapp.render_template")
     def test_get_reset_password(self, render_template):
-        """ When a GET request is made to /reset-password,
-            and the validation code is passed in correctly
-            the reset_password.html template is displayed
+        """When a GET request is made to /reset-password,
+        and the validation code is passed in correctly
+        the reset_password.html template is displayed
         """
         render_template.return_value = "template output"
 
@@ -994,10 +994,10 @@ class TestAppConfig(unittest.TestCase):
     @patch("uaaextras.webapp.flash")
     @patch("uaaextras.webapp.render_template")
     def test_get_reset_password_bad_code(self, render_template, flash):
-        """ When a GET request is made to /reset-password,
-            and the validation code is not passed in correctly
-            the reset_password.html template is displayed
-            and error message is put in flash
+        """When a GET request is made to /reset-password,
+        and the validation code is not passed in correctly
+        the reset_password.html template is displayed
+        and error message is put in flash
         """
         render_template.return_value = "template output"
 
@@ -1013,8 +1013,7 @@ class TestAppConfig(unittest.TestCase):
     @patch("uaaextras.webapp.render_template")
     @patch("uaaextras.webapp.r")
     def test_no_redis_reset_password(self, redis_conn, render_template):
-        """ When submitting an email and redis is down, server responsds 500
-        """
+        """When submitting an email and redis is down, server responsds 500"""
 
         redis_conn.get.side_effect = redis.exceptions.RedisError
         render_template.return_value = "template output"
@@ -1038,8 +1037,7 @@ class TestAppConfig(unittest.TestCase):
     def test_render_temporary_password(
         self, uaac, generate_temporary_password, redis_conn, render_template
     ):
-        """ When submitting an email and a valid token, we should render a temporary password.
-        """
+        """When submitting an email and a valid token, we should render a temporary password."""
 
         render_template.return_value = "template output"
         redis_conn.get.return_value = b"example"
@@ -1072,8 +1070,7 @@ class TestAppConfig(unittest.TestCase):
     def test_fail_to_render_temporary_password(
         self, redis_conn, flash, render_template
     ):
-        """ When submitting an email without a valid token, I should see a flash error message.
-        """
+        """When submitting an email without a valid token, I should see a flash error message."""
 
         render_template.return_value = "template output"
         redis_conn.get.return_value = b"example"
@@ -1101,8 +1098,7 @@ class TestAppConfig(unittest.TestCase):
     def test_fail_to_render_temporary_password_no_token(
         self, redis_conn, flash, render_template
     ):
-        """ When submitting an email without a valid token, I should see a flash error message.
-        """
+        """When submitting an email without a valid token, I should see a flash error message."""
 
         render_template.return_value = "template output"
         redis_conn.get.return_value = None
@@ -1579,25 +1575,24 @@ class TestTOTPClient(unittest.TestCase):
         engine = sqlalchemy.create_engine("sqlite:///:memory:", echo=True)
         self.client = TOTPClient(engine)
         with engine.connect() as conn:
-            create = sqlalchemy.sql.text(
-                """
+            create = sqlalchemy.sql.text("""
             CREATE TABLE IF NOT EXISTS totp_seed (
                 username varchar(255) PRIMARY KEY,
                 seed varchar(36),
                 backup_code varchar(36)
             )
-            """
-            )
+            """)
             add_user = sqlalchemy.sql.text(
                 "INSERT INTO totp_seed VALUES (:username, :seed, :backup_code)"
             )
             conn.execute(create)
             conn.execute(
                 add_user,
-                {"username": "example@cloud.gov",
-                "seed": "asdfasdf",
-                "backup_code": "xzcvzxcv",
-                }
+                {
+                    "username": "example@cloud.gov",
+                    "seed": "asdfasdf",
+                    "backup_code": "xzcvzxcv",
+                },
             )
             conn.commit()
 
@@ -1608,6 +1603,7 @@ class TestTOTPClient(unittest.TestCase):
     def test_delete_totp(self):
         self.client.unset_totp_seed("example@cloud.gov")
         assert self.client.get_user_totp_seed("example@cloud.gov") is None
+
 
 class TestCFClient(unittest.TestCase):
 
@@ -1625,4 +1621,6 @@ class TestCFClient(unittest.TestCase):
         cf_client = CFClient("http://example.com", "token")
         cf_client = m
         cf_client.is_org_manager(cf_client._get_cf_client(), "user_id")
-        cf_client.is_org_manager.assert_called_with(cf_client._get_cf_client(), "user_id")
+        cf_client.is_org_manager.assert_called_with(
+            cf_client._get_cf_client(), "user_id"
+        )
