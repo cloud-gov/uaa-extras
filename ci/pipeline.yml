@@ -79,6 +79,11 @@ jobs:
           EXTRAS_URL: ((uaa-extras-url-development))
           IDP_NAME: ((idp-provider-origin-development))
           TEST_EMAIL_RECIPIENT: ((test-email-recipient))
+          SMTP_HOST: ((smtp-host))
+          SMTP_PORT: ((smtp-port))
+          SMTP_USER: ((smtp-user))
+          SMTP_PASS: ((smtp-pass))
+          SMTP_FROM: ((smtp-from))
     on_failure:
       put: slack
       params: &slack-failure-params
@@ -139,6 +144,11 @@ jobs:
           EXTRAS_URL: ((uaa-extras-url-staging))
           IDP_NAME: ((idp-provider-origin-staging))
           TEST_EMAIL_RECIPIENT: ((test-email-recipient))
+          SMTP_HOST: ((smtp-host))
+          SMTP_PORT: ((smtp-port))
+          SMTP_USER: ((smtp-user))
+          SMTP_PASS: ((smtp-pass))
+          SMTP_FROM: ((smtp-from))
     on_failure:
       put: slack
       params:
@@ -195,6 +205,11 @@ jobs:
           EXTRAS_URL: ((uaa-extras-url-production))
           IDP_NAME: ((idp-provider-origin-production))
           TEST_EMAIL_RECIPIENT: ((test-email-recipient))
+          SMTP_HOST: ((smtp-host))
+          SMTP_PORT: ((smtp-port))
+          SMTP_USER: ((smtp-user))
+          SMTP_PASS: ((smtp-pass))
+          SMTP_FROM: ((smtp-from))
     on_failure:
       put: slack
       params:

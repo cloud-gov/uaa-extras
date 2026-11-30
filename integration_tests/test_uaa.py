@@ -25,6 +25,11 @@ def config():
     config["uaa_client"] = os.environ["UAA_USER"]
     config["uaa_secret"] = os.environ["UAA_SECRET"]
     config["test_email_recipient"] = os.environ["TEST_EMAIL_RECIPIENT"]
+    config["SMTP_HOST"] = os.environ["SMTP_HOST"]
+    config["SMTP_PORT"] = os.environ["SMTP_PORT"]
+    config["SMTP_USER"] = os.environ["SMTP_USER"]
+    config["SMTP_PASS"] = os.environ["SMTP_PASS"]
+    config["SMTP_FROM"] = os.environ["SMTP_FROM"]
     return config
 
 
@@ -68,6 +73,11 @@ def app(config):
         {
             "UAA_CLIENT_ID": config["uaa_client"],
             "UAA_CLIENT_SECRET": config["uaa_secret"],
+            "SMTP_HOST": config["SMTP_HOST"],
+            "SMTP_PORT": config["SMTP_PORT"],
+            "SMTP_USER": config["SMTP_USER"],
+            "SMTP_PASS": config["SMTP_PASS"],
+            "SMTP_FROM": config["SMTP_FROM"],
         }
     )
 
