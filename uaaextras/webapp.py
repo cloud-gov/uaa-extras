@@ -21,6 +21,8 @@ from uaaextras.clients import UAAClient, UAAError, TOTPClient, CFClient
 from uaaextras.validators import email_valid_for_domains
 from uaaextras.validators import email_username_valid
 
+from redis.exceptions import RedisError
+
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
 
 # key = connfiguration variable to be loaded from the environment
@@ -723,7 +725,7 @@ def create_app(env=os.environ):
             return render_template("forgot_password.html")
         try:
             v = validate_email(email)  # validate and get info
-            email = v["email"]  # replace with normalized form
+            email = v.normalized
         except EmailNotValidError as exc:
             # email is not valid, exception message is human-readable
             flash(str(exc))
@@ -768,7 +770,10 @@ def create_app(env=os.environ):
         if user_exists:
             try:
                 r.setex(email, FORGOT_PW_TOKEN_EXPIRATION_IN_SECONDS, identity_token)
-            except redis.exceptions.RedisError:
+            except RedisError as e:
+                logging.error(
+                    f"error setting password token expiration for {email}: {e}"
+                )
                 return render_template("error/internal.html"), 500
 
             try:
