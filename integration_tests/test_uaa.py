@@ -45,7 +45,9 @@ def uaa(config):
 def user(uaa, config):
     user = {}
     user["name"] = (
-        "noreply+" + "".join(random.choices(string.ascii_lowercase, k=8)) + "@cloud.gov"
+        "noreply"
+        + "".join(random.choices(string.ascii_lowercase, k=8))
+        + f"+{config['test_email_recipient']}"
     )
     user["password"] = "".join(
         random.choices(
