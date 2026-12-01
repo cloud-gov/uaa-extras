@@ -1,6 +1,7 @@
 from email.mime.text import MIMEText
 from email_validator import validate_email, EmailNotValidError
 from datetime import timedelta
+import certifi
 import codecs
 import csv
 import logging
@@ -201,8 +202,8 @@ def send_email(app, email, subject, body):
 
     s = smtplib.SMTP(app.config["SMTP_HOST"], app.config["SMTP_PORT"])
 
-    # if we have a cert, then trust it
     sslcontext = ssl.create_default_context()
+    sslcontext.load_verify_locations(certifi.where())
     s.starttls(context=sslcontext)
 
     # if smtp credentials were provided, login
@@ -277,8 +278,8 @@ def create_app(env=os.environ):
             domain_list.append(row[0].strip().rstrip().lower())
     app.config["VALID_FED_DOMAINS"] = tuple(domain_list)
 
-    logging.info("Loaded application configuration:")
     if app.config.get("DEBUG"):
+        logging.info("Loaded application configuration:")
         for ck in sorted(CONFIG_KEYS.keys()):
             logging.info("{0}: {1}".format(ck, app.config[ck]))
 
