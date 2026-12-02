@@ -153,8 +153,7 @@ def test_authenticated_pages_work(authenticated, page, config):
 
 def test_change_password(authenticated, config, user):
     r = authenticated.get_page("/change-password")
-    soup = BeautifulSoup(r.text, features="html.parser")
-    csrf = soup.find(attrs={"name": "_csrf_token"}).attrs["value"]
+    csrf = get_csrf(r.text)
     data = {
         "old_password": user["password"],
         "new_password": "a_severely_insecure_password",
@@ -173,6 +172,17 @@ def test_change_password(authenticated, config, user):
         "repeat_password": user["password"],
         "_csrf_token": csrf,
     }
+
+
+def test_forgot_password(authenticated, config, user):
+    r = authenticated.get_page("/forgot-password")
+    csrf = get_csrf(r.text)
+    data = {
+        "email_address": user["name"],
+        "_csrf_token": csrf,
+    }
+    r = authenticated.post_to_page("/forgot-password", data=data)
+    assert r.status_code == 200
 
 
 @pytest.mark.skip("Not done yet")
