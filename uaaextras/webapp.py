@@ -205,7 +205,6 @@ def send_email(app, email, subject, body):
     s = smtplib.SMTP(app.config["SMTP_HOST"], app.config["SMTP_PORT"])
 
     sslcontext = ssl.create_default_context()
-    sslcontext.load_verify_locations(certifi.where())
     s.starttls(context=sslcontext)
 
     # if smtp credentials were provided, login
