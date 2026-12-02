@@ -44,8 +44,13 @@ def uaa(config):
 @pytest.fixture
 def user(uaa, config):
     user = {}
+    [test_email_account_name, test_email_domain] = config["test_email_recipient"].split(
+        "@"
+    )
     user["name"] = (
-        "noreply+" + "".join(random.choices(string.ascii_lowercase, k=8)) + "@cloud.gov"
+        f"{test_email_account_name}+"
+        + "".join(random.choices(string.ascii_lowercase, k=12))
+        + f"@{test_email_domain}"
     )
     user["password"] = "".join(
         random.choices(
@@ -151,8 +156,7 @@ def test_authenticated_pages_work(authenticated, page, config):
 
 def test_change_password(authenticated, config, user):
     r = authenticated.get_page("/change-password")
-    soup = BeautifulSoup(r.text, features="html.parser")
-    csrf = soup.find(attrs={"name": "_csrf_token"}).attrs["value"]
+    csrf = get_csrf(r.text)
     data = {
         "old_password": user["password"],
         "new_password": "a_severely_insecure_password",
@@ -171,6 +175,17 @@ def test_change_password(authenticated, config, user):
         "repeat_password": user["password"],
         "_csrf_token": csrf,
     }
+
+
+def test_forgot_password(authenticated, config, user):
+    r = authenticated.get_page("/forgot-password")
+    csrf = get_csrf(r.text)
+    data = {
+        "email_address": user["name"],
+        "_csrf_token": csrf,
+    }
+    r = authenticated.post_to_page("/forgot-password", data=data)
+    assert r.status_code == 200
 
 
 @pytest.mark.skip("Not done yet")
@@ -198,12 +213,3 @@ def test_invites_happy_path(authenticated, config):
     # - bad email
     # - bad csrf
     # - no csrf
-
-
-def test_send_email(app, config):
-    send_email(
-        app,
-        config["test_email_recipient"],
-        "UAA extras - This is a test",
-        "This is an integration test of sending email from UAA extras",
-    )

@@ -9,7 +9,7 @@ import unittest
 import redis
 import flask
 from flask import appcontext_pushed
-from mock import Mock, patch
+from unittest.mock import Mock, patch
 from requests.auth import HTTPBasicAuth
 import requests_mock
 

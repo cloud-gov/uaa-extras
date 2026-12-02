@@ -20,6 +20,8 @@ from uaaextras.clients import UAAClient, UAAError, TOTPClient, CFClient
 from uaaextras.validators import email_valid_for_domains
 from uaaextras.validators import email_username_valid
 
+from redis.exceptions import RedisError
+
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
 
 # key = connfiguration variable to be loaded from the environment
@@ -201,7 +203,6 @@ def send_email(app, email, subject, body):
 
     s = smtplib.SMTP(app.config["SMTP_HOST"], app.config["SMTP_PORT"])
 
-    # if we have a cert, then trust it
     sslcontext = ssl.create_default_context()
     s.starttls(context=sslcontext)
 
@@ -277,8 +278,8 @@ def create_app(env=os.environ):
             domain_list.append(row[0].strip().rstrip().lower())
     app.config["VALID_FED_DOMAINS"] = tuple(domain_list)
 
-    logging.info("Loaded application configuration:")
     if app.config.get("DEBUG"):
+        logging.info("Loaded application configuration:")
         for ck in sorted(CONFIG_KEYS.keys()):
             logging.info("{0}: {1}".format(ck, app.config[ck]))
 
@@ -722,7 +723,7 @@ def create_app(env=os.environ):
             return render_template("forgot_password.html")
         try:
             v = validate_email(email)  # validate and get info
-            email = v["email"]  # replace with normalized form
+            email = v.normalized
         except EmailNotValidError as exc:
             # email is not valid, exception message is human-readable
             flash(str(exc))
@@ -767,10 +768,17 @@ def create_app(env=os.environ):
         if user_exists:
             try:
                 r.setex(email, FORGOT_PW_TOKEN_EXPIRATION_IN_SECONDS, identity_token)
-            except redis.exceptions.RedisError:
+            except RedisError as e:
+                logging.error(
+                    f"error setting password token expiration for {email}: {e}"
+                )
                 return render_template("error/internal.html"), 500
 
-            send_email(app, email, subject, body)
+            try:
+                send_email(app, email, subject, body)
+            except Exception as e:
+                logging.error(f"Error sending email: {e}")
+                return render_template("error/internal.html"), 500
         else:
             logging.info(
                 "{} does not exist. Forgot password email not sent".format(email)
