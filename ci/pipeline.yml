@@ -59,9 +59,9 @@ jobs:
             UAADB_CONNECTION_STRING: ((uaadb-connection-string-development))
             SMTP_HOST: ((smtp-host))
             SMTP_PORT: ((smtp-port))
-            SMTP_USER: ((smtp-user))
-            SMTP_PASS: ((smtp-pass))
-            SMTP_FROM: ((smtp-from))
+            SMTP_USER: ((smtp-user-development))
+            SMTP_PASS: ((smtp-pass-development))
+            SMTP_FROM: ((smtp-from-development))
             BRANDING_COMPANY_NAME: ((branding-company-name-development))
             IDP_PROVIDER_ORIGIN: ((idp-provider-origin-development))
             IDP_PROVIDER_URL: ((idp-provider-url-development))
@@ -81,9 +81,9 @@ jobs:
           TEST_EMAIL_RECIPIENT: ((test-email-recipient))
           SMTP_HOST: ((smtp-host))
           SMTP_PORT: ((smtp-port))
-          SMTP_USER: ((smtp-user))
-          SMTP_PASS: ((smtp-pass))
-          SMTP_FROM: ((smtp-from))
+          SMTP_USER: ((smtp-user-development))
+          SMTP_PASS: ((smtp-pass-development))
+          SMTP_FROM: ((smtp-from-development))
     on_failure:
       put: slack
       params: &slack-failure-params
@@ -124,9 +124,9 @@ jobs:
             UAADB_CONNECTION_STRING: ((uaadb-connection-string-staging))
             SMTP_HOST: ((smtp-host))
             SMTP_PORT: ((smtp-port))
-            SMTP_USER: ((smtp-user))
-            SMTP_PASS: ((smtp-pass))
-            SMTP_FROM: ((smtp-from))
+            SMTP_USER: ((smtp-user-staging))
+            SMTP_PASS: ((smtp-pass-staging))
+            SMTP_FROM: ((smtp-from-staging))
             BRANDING_COMPANY_NAME: ((branding-company-name-staging))
             IDP_PROVIDER_ORIGIN: ((idp-provider-origin-staging))
             IDP_PROVIDER_URL: ((idp-provider-url-staging))
@@ -146,9 +146,9 @@ jobs:
           TEST_EMAIL_RECIPIENT: ((test-email-recipient))
           SMTP_HOST: ((smtp-host))
           SMTP_PORT: ((smtp-port))
-          SMTP_USER: ((smtp-user))
-          SMTP_PASS: ((smtp-pass))
-          SMTP_FROM: ((smtp-from))
+          SMTP_USER: ((smtp-user-staging))
+          SMTP_PASS: ((smtp-pass-staging))
+          SMTP_FROM: ((smtp-from-staging))
     on_failure:
       put: slack
       params:
@@ -185,9 +185,9 @@ jobs:
             UAADB_CONNECTION_STRING: ((uaadb-connection-string-production))
             SMTP_HOST: ((smtp-host))
             SMTP_PORT: ((smtp-port))
-            SMTP_USER: ((smtp-user))
-            SMTP_PASS: ((smtp-pass))
-            SMTP_FROM: ((smtp-from))
+            SMTP_USER: ((smtp-user-production))
+            SMTP_PASS: ((smtp-pass-production))
+            SMTP_FROM: ((smtp-from-production))
             BRANDING_COMPANY_NAME: ((branding-company-name-production))
             IDP_PROVIDER_ORIGIN: ((idp-provider-origin-production))
             IDP_PROVIDER_URL: ((idp-provider-url-production))
@@ -207,9 +207,9 @@ jobs:
           TEST_EMAIL_RECIPIENT: ((test-email-recipient))
           SMTP_HOST: ((smtp-host))
           SMTP_PORT: ((smtp-port))
-          SMTP_USER: ((smtp-user))
-          SMTP_PASS: ((smtp-pass))
-          SMTP_FROM: ((smtp-from))
+          SMTP_USER: ((smtp-user-production))
+          SMTP_PASS: ((smtp-pass-production))
+          SMTP_FROM: ((smtp-from-production))
     on_failure:
       put: slack
       params:
