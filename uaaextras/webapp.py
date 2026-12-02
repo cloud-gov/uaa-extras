@@ -780,7 +780,7 @@ def create_app(env=os.environ):
                 send_email(app, email, subject, body)
             except Exception as e:
                 logging.error(f"Error sending email: {e}")
-                raise e
+                return render_template("error/internal.html"), 500
         else:
             logging.info(
                 "{} does not exist. Forgot password email not sent".format(email)
