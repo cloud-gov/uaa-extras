@@ -1,7 +1,6 @@
 from email.mime.text import MIMEText
 from email_validator import validate_email, EmailNotValidError
 from datetime import timedelta
-import certifi
 import codecs
 import csv
 import logging
