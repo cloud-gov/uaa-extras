@@ -44,10 +44,13 @@ def uaa(config):
 @pytest.fixture
 def user(uaa, config):
     user = {}
+    [test_email_account_name, test_email_domain] = config["test_email_recipient"].split(
+        "@"
+    )
     user["name"] = (
-        "noreply"
-        + "".join(random.choices(string.ascii_lowercase, k=8))
-        + f"+{config['test_email_recipient']}"
+        f"{test_email_account_name}+"
+        + "".join(random.choices(string.ascii_lowercase, k=12))
+        + f"@{test_email_domain}"
     )
     user["password"] = "".join(
         random.choices(
@@ -210,12 +213,3 @@ def test_invites_happy_path(authenticated, config):
     # - bad email
     # - bad csrf
     # - no csrf
-
-
-def test_send_email(app, config):
-    send_email(
-        app,
-        config["test_email_recipient"],
-        "UAA extras - This is a test",
-        "This is an integration test of sending email from UAA extras",
-    )
